@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Absensi Guru SDN Tawia Barat</title>
+<meta name="theme-color" content="#0f766e"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Absen Guru"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/png" href="ikon.png"/>
+<link rel="apple-touch-icon" href="ikon.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="ikon.png"/>
+<link rel="apple-touch-icon" sizes="167x167" href="ikon.png"/>
+<link rel="apple-touch-icon" sizes="180x180" href="ikon.png"/>
+<style>
+:root{
+  --g1:#0f766e;--g2:#14b8a6;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f0fdfa;--card:#fff;
+  --ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--info:#1d4ed8;--infobg:#dbeafe;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 4px 16px rgba(15,118,110,.35)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:42px;height:42px;border-radius:12px;background:#fff;object-fit:contain}
+.brand h1{margin:0;font-size:1.02rem;font-weight:900;line-height:1.15}
+.brand p{margin:2px 0 0;font-size:.72rem;font-weight:700;opacity:.9}
+.ibtn{display:none;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:var(--g1);font-size:17px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.ibtn.show{display:grid;place-items:center}
+main{max-width:640px;margin:0 auto;padding:14px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+.card h2{margin:0 0 10px;font-size:.95rem;font-weight:900}
+.clock{text-align:center;padding:18px 12px}
+.clock .jam{font-size:2.5rem;font-weight:950;letter-spacing:.02em;color:var(--g1);font-variant-numeric:tabular-nums}
+.clock .tgl{font-size:.82rem;font-weight:700;color:var(--mut);margin-top:2px}
+label.lb{display:block;font-size:.74rem;font-weight:800;color:#334155;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px;font:inherit;font-size:.92rem;font-weight:600;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--g1);box-shadow:0 0 0 3px rgba(20,184,166,.2)}
+textarea{resize:vertical;min-height:64px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chip{padding:10px 4px;text-align:center;border:1.5px solid #cbd5e1;border-radius:12px;font-size:.74rem;font-weight:850;color:#475569;background:#fff;cursor:pointer;user-select:none}
+.chip.on{border-color:var(--g1);background:var(--g1);color:#fff}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;font:inherit;font-size:.95rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 8px 20px rgba(15,118,110,.3);cursor:pointer;margin-top:16px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn.sec{background:#fff;color:var(--g1);border:1.5px solid var(--g1);box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+.btn.sm{display:inline-block;width:auto;padding:9px 14px;font-size:.78rem;margin:0;border-radius:11px}
+.status-box{margin-top:12px;padding:12px;border-radius:12px;background:#f1f5f9;font-size:.8rem;font-weight:700;color:#334155;line-height:1.5}
+.status-box.ok{background:var(--okbg);color:var(--ok)}
+.status-box.warn{background:var(--warnbg);color:var(--warn)}
+.status-box.info{background:var(--infobg);color:var(--info)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.sum b{display:block;font-size:1.3rem;font-weight:950}
+.sum span{font-size:.66rem;font-weight:800;color:var(--mut)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.click{cursor:pointer}
+.row .no{flex:0 0 24px;font-size:.74rem;font-weight:900;color:var(--mut);text-align:center}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-size:.88rem;font-weight:850;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{font-size:.7rem;font-weight:700;color:var(--mut)}
+.row .rt{text-align:right;flex:0 0 auto}
+.row .rt small{display:block;font-size:.68rem;font-weight:700;color:var(--mut);margin-top:3px}
+.badge{display:inline-block;padding:4px 9px;border-radius:99px;font-size:.68rem;font-weight:900}
+.b-hadir{background:var(--okbg);color:var(--ok)}
+.b-telat{background:var(--warnbg);color:var(--warn)}
+.b-izin{background:var(--infobg);color:var(--info)}
+.b-sakit{background:#fce7f3;color:#9d174d}
+.b-dinas{background:#ede9fe;color:#5b21b6}
+.b-belum{background:var(--badbg);color:var(--bad)}
+.b-none{background:#f1f5f9;color:#64748b}
+.empty{text-align:center;padding:22px 10px;font-size:.8rem;font-weight:700;color:var(--mut);line-height:1.6}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;font-weight:700}
+th{font-size:.68rem;color:var(--mut);font-weight:900;background:#f8fafc}
+td.l,th.l{text-align:left}
+td.l{font-weight:800}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar>*{flex:1 1 auto}
+.bar .btn{margin:0}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(15,23,42,.08)}
+nav.bot button{border:0;background:transparent;padding:6px 2px;border-radius:12px;font:inherit;font-size:.68rem;font-weight:850;color:var(--mut);cursor:pointer}
+nav.bot button span{display:block;font-size:1.3rem;line-height:1.1}
+nav.bot button.on{color:var(--g1);background:#ccfbf1}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);z-index:100000;max-width:90%;padding:11px 16px;border-radius:12px;background:#0f172a;color:#fff;font-size:.8rem;font-weight:800;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mode{max-width:640px;margin:10px auto 0;padding:0 14px}
+.mode div{padding:9px 12px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:.72rem;font-weight:800;line-height:1.45}
+.modal{display:none;position:fixed;inset:0;z-index:9000;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.55)}
+.modal.show{display:flex}
+.modal .box{width:100%;max-width:400px;max-height:90vh;overflow:auto;background:#fff;border-radius:20px;padding:20px}
+.modal h3{margin:0 0 4px;font-size:1rem;font-weight:900}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.printonly{display:none}
+.hint{font-size:.7rem;font-weight:700;color:var(--mut);line-height:1.5;margin-top:8px}
+@media print{
+  header.top,nav.bot,.mode,.bar,.noprint,.toast,.ibtn{display:none!important}
+  body{background:#fff;padding:0}
+  .card{box-shadow:none;border:0;padding:0}
+  .printonly{display:block;text-align:center;margin-bottom:12px}
+  .printonly h2{margin:0;font-size:1.1rem}
+  .printonly p{margin:3px 0 0;font-size:.85rem}
+  main{max-width:none;padding:0}
+}
+
+/* ===== POP UP INSTALL (gaya sama seperti contoh) ===== */
+#pwa-install-modal,#pwa-ios-modal{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#pwa-install-modal.show,#pwa-ios-modal.show{display:flex}
+.pwa-modal-card{width:100%;max-width:360px;background:#fff;border-radius:22px;padding:26px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pwaModalPop .25s ease}
+@keyframes pwaModalPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.pwa-modal-icon{width:60px;height:60px;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#ccfbf1;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,118,110,.2)}
+.pwa-modal-icon img{width:100%;height:100%;object-fit:contain}
+.pwa-modal-title{margin:0 0 8px;font-size:1.05rem;font-weight:950;color:#0f172a}
+.pwa-modal-text{margin:0 0 20px;font-size:.8rem;line-height:1.55;color:#475569;font-weight:600}
+.pwa-modal-text b{color:var(--g1)}
+.pwa-modal-actions{display:flex;gap:10px}
+.pwa-modal-btn{flex:1;padding:12px 10px;border-radius:13px;font-size:.8rem;font-weight:850;cursor:pointer;font-family:inherit}
+.pwa-modal-btn-no{border:1.5px solid #cbd5e1;background:#fff;color:#64748b}
+.pwa-modal-btn-yes{border:none;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 8px 20px rgba(15,118,110,.35)}
+.pwa-modal-steps{list-style:none;margin:0 0 20px;padding:0;text-align:left;display:flex;flex-direction:column;gap:12px}
+.pwa-modal-steps li{display:flex;align-items:flex-start;gap:10px;font-size:.78rem;line-height:1.5;color:#334155;font-weight:650}
+.pwa-modal-steps .pwa-step-num{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#ccfbf1;color:var(--g1);font-size:.72rem;font-weight:950;display:grid;place-items:center}
+.pwa-modal-steps .pwa-step-icon{font-size:1rem;line-height:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img src="ikon.png" alt=""/>
+    <div><h1>Absensi Guru</h1><p>SD Negeri Tawia Barat</p></div>
+  </div>
+  <button class="ibtn" id="btnInstallTop" type="button" aria-label="Install Aplikasi" title="Install Aplikasi">📲</button>
+</header>
+
+<div class="mode" id="modeBox" hidden>
+  <div>⚠️ Mode percobaan: Firebase belum diisi, data hanya tersimpan di HP/komputer ini. Isi <b>FIREBASE_CONFIG</b> di bagian script agar data tersimpan online dan terlihat di semua perangkat.</div>
+</div>
+
+<main>
+
+  <!-- ===================== TAB ABSEN ===================== -->
+  <section class="tab active" id="tab-absen">
+    <div class="card clock">
+      <div class="jam" id="clock">--:--:--</div>
+      <div class="tgl" id="tglHari">-</div>
+    </div>
+
+    <div class="card">
+      <h2>📝 Absen Hari Ini</h2>
+      <label class="lb" for="selGuru">Nama Guru</label>
+      <select id="selGuru"><option value="">Memuat data guru…</option></select>
+
+      <div id="pinWrap" hidden>
+        <label class="lb" for="inPin">PIN Guru</label>
+        <input id="inPin" type="password" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN" autocomplete="off"/>
+      </div>
+
+      <label class="lb">Status Kehadiran</label>
+      <div class="chips" id="chipStatus">
+        <div class="chip on" data-s="hadir">Hadir</div>
+        <div class="chip" data-s="izin">Izin</div>
+        <div class="chip" data-s="sakit">Sakit</div>
+        <div class="chip" data-s="dinas">Dinas Luar</div>
+      </div>
+
+      <div id="ketWrap" hidden>
+        <label class="lb" for="inKet">Keterangan</label>
+        <textarea id="inKet" placeholder="Contoh: mengurus berkas di dinas pendidikan"></textarea>
+      </div>
+
+      <div class="status-box" id="infoBox">Pilih nama Anda terlebih dahulu.</div>
+      <button class="btn" id="btnAbsen" type="button" disabled>Absen Masuk</button>
+      <p class="hint">Jam yang tercatat mengikuti jam di HP Anda. Batas tepat waktu: <b id="batasJam"></b>.</p>
+    </div>
+  </section>
+
+  <!-- ===================== TAB DAFTAR HADIR ===================== -->
+  <section class="tab" id="tab-daftar">
+    <div class="card">
+      <div class="printonly"><h2>DAFTAR HADIR GURU</h2><p>SD Negeri Tawia Barat</p><p id="printTglDaftar"></p></div>
+      <div class="bar noprint">
+        <input type="date" id="inTglDaftar"/>
+        <button class="btn sec sm" id="btnCetakDaftar" type="button">🖨️ Cetak</button>
+      </div>
+      <div class="sum" id="sumDaftar"></div>
+      <div id="listDaftar"></div>
+      <p class="hint noprint" id="hintEdit"></p>
+    </div>
+  </section>
+
+  <!-- ===================== TAB REKAP ===================== -->
+  <section class="tab" id="tab-rekap">
+    <div class="card">
+      <div class="printonly"><h2>REKAP KEHADIRAN GURU</h2><p>SD Negeri Tawia Barat</p><p id="printBulanRekap"></p></div>
+      <div class="bar noprint">
+        <input type="month" id="inBulan"/>
+        <button class="btn sec sm" id="btnCsv" type="button">⬇️ CSV</button>
+        <button class="btn sec sm" id="btnCetakRekap" type="button">🖨️ Cetak</button>
+      </div>
+      <div class="scroll" id="rekapBox"></div>
+      <p class="hint">H = hadir, T = terlambat (sudah termasuk H), I = izin, S = sakit, DL = dinas luar, A = tanpa keterangan (hari kerja yang sudah lewat dan tidak ada catatan).</p>
+    </div>
+  </section>
+
+  <!-- ===================== TAB ADMIN ===================== -->
+  <section class="tab" id="tab-admin">
+    <div class="card" id="adminLock">
+      <h2>🔒 Admin</h2>
+      <label class="lb" for="inAdminPin">PIN Admin</label>
+      <input id="inAdminPin" type="password" inputmode="numeric" placeholder="Masukkan PIN admin" autocomplete="off"/>
+      <button class="btn" id="btnAdminMasuk" type="button">Masuk</button>
+    </div>
+
+    <div id="adminPanel" hidden>
+      <div class="card">
+        <h2 id="formGuruTitle">➕ Tambah Guru</h2>
+        <input type="hidden" id="gId"/>
+        <label class="lb" for="gNama">Nama Lengkap</label>
+        <input id="gNama" placeholder="Nama guru beserta gelar"/>
+        <div class="two">
+          <div><label class="lb" for="gNip">NIP (opsional)</label><input id="gNip" inputmode="numeric" placeholder="NIP"/></div>
+          <div><label class="lb" for="gPin">PIN Absen (opsional)</label><input id="gPin" inputmode="numeric" maxlength="8" placeholder="4-6 angka"/></div>
+        </div>
+        <label class="lb" for="gJab">Jabatan</label>
+        <input id="gJab" placeholder="Contoh: Kepala Sekolah / Guru Kelas 1 / Guru PAI"/>
+        <div class="two">
+          <button class="btn" id="btnSimpanGuru" type="button">Simpan</button>
+          <button class="btn sec" id="btnBatalGuru" type="button">Batal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>👩‍🏫 Data Guru (<span id="jmlGuru">0</span>)</h2>
+        <div id="listGuru"></div>
+        <button class="btn sec" id="btnAdminKeluar" type="button">🔓 Kunci Admin</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bot">
+  <button type="button" data-tab="absen" class="on"><span>📝</span>Absen</button>
+  <button type="button" data-tab="daftar"><span>📋</span>Daftar</button>
+  <button type="button" data-tab="rekap"><span>📊</span>Rekap</button>
+  <button type="button" data-tab="admin"><span>⚙️</span>Admin</button>
+</nav>
+
+<!-- Edit absensi (admin) -->
+<div class="modal" id="editModal">
+  <div class="box">
+    <h3 id="emNama">-</h3>
+    <p class="hint" id="emTgl" style="margin:0 0 6px"></p>
+    <label class="lb" for="emStatus">Status</label>
+    <select id="emStatus">
+      <option value="hadir">Hadir</option>
+      <option value="izin">Izin</option>
+      <option value="sakit">Sakit</option>
+      <option value="dinas">Dinas Luar</option>
+    </select>
+    <div class="two">
+      <div><label class="lb" for="emMasuk">Jam Masuk</label><input type="time" id="emMasuk"/></div>
+      <div><label class="lb" for="emPulang">Jam Pulang</label><input type="time" id="emPulang"/></div>
+    </div>
+    <label class="lb" for="emKet">Keterangan</label>
+    <textarea id="emKet"></textarea>
+    <div class="two">
+      <button class="btn" id="emSimpan" type="button">Simpan</button>
+      <button class="btn sec" id="emBatal" type="button">Batal</button>
+    </div>
+    <button class="btn red" id="emHapus" type="button">Hapus Catatan</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===================== POP UP INSTALL ANDROID / CHROME ===================== -->
+<div id="pwa-install-modal">
+  <div class="pwa-modal-card">
+    <div class="pwa-modal-icon"><img alt="" src="ikon.png"/></div>
+    <h3 class="pwa-modal-title">Pasang Aplikasi Absen?</h3>
+    <p class="pwa-modal-text">
+      Supaya lebih praktis, pasang <b>Absensi Guru SDN Tawia Barat</b>
+      di layar utama HP seperti aplikasi biasa. Sekali pasang, lain kali
+      absen tinggal tap icon-nya, tidak perlu buka Chrome dan ketik alamat web lagi.
+    </p>
+    <div class="pwa-modal-actions">
+      <button class="pwa-modal-btn pwa-modal-btn-no" id="pwa-modal-btn-no" type="button">Tidak, Nanti</button>
+      <button class="pwa-modal-btn pwa-modal-btn-yes" id="pwa-modal-btn-yes" type="button">📲 Install</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== POP UP INSTALL KHUSUS IPHONE ===================== -->
+<div id="pwa-ios-modal">
+  <div class="pwa-modal-card">
+    <div class="pwa-modal-icon"><img alt="" src="ikon.png"/></div>
+    <h3 class="pwa-modal-title">Pasang Aplikasi Absen?</h3>
+    <p class="pwa-modal-text">Di iPhone, cara pasangnya sedikit beda. Ikuti 3 langkah mudah ini di Safari:</p>
+    <ol class="pwa-modal-steps">
+      <li><span class="pwa-step-num">1</span><span>Tap ikon <b>Share</b> <span class="pwa-step-icon">⬆️</span> di bagian bawah (atau atas) layar Safari</span></li>
+      <li><span class="pwa-step-num">2</span><span>Scroll ke bawah, pilih <b>“Add to Home Screen” / “Tambah ke Layar Utama”</b> <span class="pwa-step-icon">➕</span></span></li>
+      <li><span class="pwa-step-num">3</span><span>Tap <b>“Add” / “Tambah”</b> di pojok kanan atas, selesai!</span></li>
+    </ol>
+    <div class="pwa-modal-actions">
+      <button class="pwa-modal-btn pwa-modal-btn-yes" id="pwa-ios-modal-close" style="width:100%" type="button">Mengerti</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase (versi compat, dipasang tetap) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================================
+   PENGATURAN — ubah di sini
+   ===================================================================== */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBDKfH2qEeqnt9cJFx7eb3XmHoO-RaKeIM",
+  authDomain: "daftarhadirguru-78398.firebaseapp.com",
+  databaseURL: "https://daftarhadirguru-78398-default-rtdb.firebaseio.com",
+  projectId: "daftarhadirguru-78398",
+  storageBucket: "daftarhadirguru-78398.firebasestorage.app",
+  messagingSenderId: "752343372469",
+  appId: "1:752343372469:web:cd71d4b9b3a4e07171a4fc",
+  measurementId: "G-EDMLV0TTNR"
+};
+
+var APP = {
+  sekolah: "SD Negeri Tawia Barat",
+  jamMasuk: "07:30",          // lewat dari jam ini dicatat "Terlambat"
+  adminPin: "123456",         // GANTI PIN ADMIN INI
+  hariKerja: [1,2,3,4,5,6],   // 0=Minggu, 1=Senin ... 6=Sabtu
+  hariLibur: []               // contoh: ["2026-12-25","2026-12-31"]
+};
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Helper ---------- */
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function parseYmd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmtLong(d) { return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function byNama(a, b) { return String(a.nama).localeCompare(String(b.nama), 'id'); }
+  var STATUS = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', dinas: 'Dinas Luar' };
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- Penyimpanan: Firebase atau lokal (percobaan) ---------- */
+  var configured = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('ISI_') !== 0 && window.firebase;
+  var store;
+
+  if (configured) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    var db = firebase.firestore();
+    try { db.enablePersistence({ synchronizeTabs: true }).catch(function () {}); } catch (e) {}
+    store = {
+      watchGuru: function (cb) {
+        return db.collection('guru').onSnapshot(function (s) {
+          cb(s.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }).sort(byNama));
+        }, function (e) { console.error(e); toast('Gagal memuat data guru'); });
+      },
+      watchAbsen: function (a, b, cb) {
+        return db.collection('absensi').where('tanggal', '>=', a).where('tanggal', '<=', b).onSnapshot(function (s) {
+          cb(s.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }));
+        }, function (e) { console.error(e); toast('Gagal memuat data absensi'); });
+      },
+      saveGuru: function (g) {
+        var id = g.id || db.collection('guru').doc().id;
+        var d = { nama: g.nama, nip: g.nip, jabatan: g.jabatan, pin: g.pin };
+        return db.collection('guru').doc(id).set(d);
+      },
+      deleteGuru: function (id) { return db.collection('guru').doc(id).delete(); },
+      saveAbsen: function (a) {
+        var d = Object.assign({}, a); delete d.id;
+        return db.collection('absensi').doc(a.tanggal + '_' + a.guruId).set(d);
+      },
+      deleteAbsen: function (id) { return db.collection('absensi').doc(id).delete(); }
+    };
+  } else {
+    $('modeBox').hidden = false;
+    var LSG = 'absenGuru:guru', LSA = 'absenGuru:absensi', listeners = [];
+    var rd = function (k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+    var wr = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Penyimpanan penuh'); } };
+    var emit = function () { listeners.slice().forEach(function (f) { f(); }); };
+    var sub = function (f) {
+      listeners.push(f); f();
+      return function () { listeners = listeners.filter(function (x) { return x !== f; }); };
+    };
+    window.addEventListener('storage', emit);
+    store = {
+      watchGuru: function (cb) { return sub(function () { cb(rd(LSG).sort(byNama)); }); },
+      watchAbsen: function (a, b, cb) {
+        return sub(function () {
+          cb(rd(LSA).filter(function (x) { return x.tanggal >= a && x.tanggal <= b; }));
+        });
+      },
+      saveGuru: function (g) {
+        var l = rd(LSG), id = g.id || ('g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+        var o = { id: id, nama: g.nama, nip: g.nip, jabatan: g.jabatan, pin: g.pin };
+        var i = l.findIndex(function (x) { return x.id === id; });
+        if (i > -1) l[i] = o; else l.push(o);
+        wr(LSG, l); emit(); return Promise.resolve();
+      },
+      deleteGuru: function (id) { wr(LSG, rd(LSG).filter(function (x) { return x.id !== id; })); emit(); return Promise.resolve(); },
+      saveAbsen: function (a) {
+        var l = rd(LSA), id = a.tanggal + '_' + a.guruId, o = Object.assign({}, a, { id: id });
+        var i = l.findIndex(function (x) { return x.id === id; });
+        if (i > -1) l[i] = o; else l.push(o);
+        wr(LSA, l); emit(); return Promise.resolve();
+      },
+      deleteAbsen: function (id) { wr(LSA, rd(LSA).filter(function (x) { return x.id !== id; })); emit(); return Promise.resolve(); }
+    };
+  }
+
+  /* ---------- State ---------- */
+  var guruList = [];
+  var absenToday = {};     // guruId -> record (hari ini)
+  var absenDay = {};       // guruId -> record (tanggal di tab Daftar)
+  var absenMonth = [];     // semua record bulan di tab Rekap
+  var statusPilih = 'hadir';
+  var isAdmin = false;
+  try { isAdmin = sessionStorage.getItem('absenAdmin') === '1'; } catch (e) {}
+  var todayStr = ymd(new Date());
+  var unsub = {};
+
+  function watch(key, a, b, cb) {
+    if (unsub[key]) unsub[key]();
+    unsub[key] = store.watchAbsen(a, b, cb);
+  }
+  function mapBy(list) { var m = {}; list.forEach(function (r) { m[r.guruId] = r; }); return m; }
+
+  function watchToday() {
+    watch('today', todayStr, todayStr, function (l) { absenToday = mapBy(l); renderAbsen(); });
+  }
+  function watchDay() {
+    var d = $('inTglDaftar').value || todayStr;
+    watch('day', d, d, function (l) { absenDay = mapBy(l); renderDaftar(); });
+  }
+  function watchMonth() {
+    var ym = $('inBulan').value || todayStr.slice(0, 7);
+    var last = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+    watch('month', ym + '-01', ym + '-' + pad(last), function (l) { absenMonth = l; renderRekap(); });
+  }
+
+  /* ---------- Jam & tanggal ---------- */
+  function tick() {
+    var n = new Date();
+    $('clock').textContent = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+    $('tglHari').textContent = fmtLong(n);
+    var t = ymd(n);
+    if (t !== todayStr) { todayStr = t; watchToday(); }
+  }
+  setInterval(tick, 1000);
+
+  /* ---------- Tab ---------- */
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(function (s) { s.classList.toggle('active', s.id === 'tab-' + name); });
+    document.querySelectorAll('nav.bot button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+    window.scrollTo(0, 0);
+  }
+  document.querySelector('nav.bot').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]'); if (b) showTab(b.getAttribute('data-tab'));
+  });
+
+  /* ---------- TAB ABSEN ---------- */
+  function selectedGuru() {
+    var id = $('selGuru').value;
+    return guruList.find(function (g) { return g.id === id; }) || null;
+  }
+
+  function renderGuruSelect() {
+    var sel = $('selGuru'), cur = sel.value;
+    if (!cur) { try { cur = localStorage.getItem('absenGuruId') || ''; } catch (e) {} }
+    if (!guruList.length) {
+      sel.innerHTML = '<option value="">Belum ada data guru</option>';
+      return;
+    }
+    sel.innerHTML = '<option value="">— Pilih nama —</option>' + guruList.map(function (g) {
+      return '<option value="' + esc(g.id) + '">' + esc(g.nama) + '</option>';
+    }).join('');
+    if (cur && guruList.some(function (g) { return g.id === cur; })) sel.value = cur;
+  }
+
+  function renderAbsen() {
+    $('batasJam').textContent = APP.jamMasuk;
+    var g = selectedGuru(), box = $('infoBox'), btn = $('btnAbsen');
+    $('pinWrap').hidden = !(g && g.pin);
+    document.querySelectorAll('#chipStatus .chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-s') === statusPilih); });
+    $('ketWrap').hidden = statusPilih === 'hadir';
+
+    if (!g) {
+      box.className = 'status-box';
+      box.textContent = guruList.length ? 'Pilih nama Anda terlebih dahulu.' : 'Belum ada data guru. Admin dapat menambahkannya di tab Admin.';
+      btn.disabled = true; btn.textContent = 'Absen';
+      return;
+    }
+
+    var r = absenToday[g.id];
+    btn.disabled = false;
+    if (!r) {
+      box.className = 'status-box';
+      box.textContent = 'Anda belum absen hari ini.';
+      btn.textContent = statusPilih === 'hadir' ? '✅ Absen Masuk' : '📨 Kirim ' + STATUS[statusPilih];
+    } else if (r.status === 'hadir') {
+      var info = '✅ Masuk pukul ' + esc(r.masuk || '-') + (r.terlambat ? ' (terlambat)' : ' (tepat waktu)');
+      if (r.pulang) {
+        box.className = 'status-box ok'; box.innerHTML = info + '<br>🏠 Pulang pukul ' + esc(r.pulang) + '. Absen hari ini sudah lengkap.';
+        btn.disabled = true; btn.textContent = 'Sudah lengkap';
+      } else {
+        box.className = 'status-box ok'; box.innerHTML = info + '<br>Jangan lupa absen pulang.';
+        btn.textContent = statusPilih === 'hadir' ? '🏠 Absen Pulang' : 'Sudah tercatat Hadir';
+        btn.disabled = statusPilih !== 'hadir';
+      }
+    } else {
+      box.className = 'status-box info';
+      box.innerHTML = 'Tercatat: <b>' + esc(STATUS[r.status] || r.status) + '</b>' + (r.ket ? ' — ' + esc(r.ket) : '');
+      btn.textContent = statusPilih === 'hadir' ? '✅ Ubah jadi Hadir (Masuk)' : '📨 Perbarui ' + STATUS[statusPilih];
+    }
+  }
+
+  $('selGuru').addEventListener('change', function () {
+    try { localStorage.setItem('absenGuruId', this.value); } catch (e) {}
+    var g = selectedGuru(), r = g && absenToday[g.id];
+    statusPilih = r ? r.status : 'hadir';
+    $('inKet').value = r && r.ket ? r.ket : '';
+    $('inPin').value = '';
+    renderAbsen();
+  });
+
+  $('chipStatus').addEventListener('click', function (e) {
+    var c = e.target.closest('.chip'); if (!c) return;
+    statusPilih = c.getAttribute('data-s'); renderAbsen();
+  });
+
+  $('btnAbsen').addEventListener('click', function () {
+    var g = selectedGuru(); if (!g) return;
+    if (g.pin && $('inPin').value !== String(g.pin)) { toast('PIN salah'); return; }
+    var now = new Date(), jam = hm(now), r = absenToday[g.id];
+    var btn = this; btn.disabled = true;
+    var rec;
+
+    if (statusPilih === 'hadir') {
+      if (r && r.status === 'hadir' && r.masuk) {
+        if (r.pulang) { renderAbsen(); return; }
+        rec = Object.assign({}, r, { pulang: jam });
+      } else {
+        rec = { guruId: g.id, nama: g.nama, tanggal: todayStr, status: 'hadir', masuk: jam, pulang: '', ket: '', terlambat: jam > APP.jamMasuk, waktu: now.toISOString() };
+      }
+    } else {
+      if (r && r.status === 'hadir' && r.masuk) { toast('Sudah tercatat Hadir. Hubungi admin untuk mengubah.'); renderAbsen(); return; }
+      rec = { guruId: g.id, nama: g.nama, tanggal: todayStr, status: statusPilih, masuk: '', pulang: '', ket: $('inKet').value.trim(), terlambat: false, waktu: now.toISOString() };
+    }
+
+    store.saveAbsen(rec).then(function () {
+      toast(statusPilih === 'hadir' ? (rec.pulang ? 'Absen pulang tercatat ' + rec.pulang : 'Absen masuk tercatat ' + rec.masuk) : 'Keterangan tersimpan');
+      $('inPin').value = '';
+      if (!configured) return; // lokal sudah memicu render
+    }).catch(function (e) { console.error(e); toast('Gagal menyimpan, coba lagi'); renderAbsen(); });
+  });
+
+  /* ---------- TAB DAFTAR HADIR ---------- */
+  function badge(r, future) {
+    if (!r) return future ? '<span class="badge b-none">—</span>' : '<span class="badge b-belum">Belum absen</span>';
+    if (r.status === 'hadir') return r.terlambat ? '<span class="badge b-telat">Terlambat</span>' : '<span class="badge b-hadir">Hadir</span>';
+    return '<span class="badge b-' + esc(r.status) + '">' + esc(STATUS[r.status] || r.status) + '</span>';
+  }
+
+  function renderDaftar() {
+    var tgl = $('inTglDaftar').value || todayStr;
+    var future = tgl > todayStr;
+    $('printTglDaftar').textContent = fmtLong(parseYmd(tgl));
+    var c = { hadir: 0, telat: 0, izin: 0, sakit: 0, dinas: 0, belum: 0 };
+    guruList.forEach(function (g) {
+      var r = absenDay[g.id];
+      if (!r) c.belum++;
+      else if (r.status === 'hadir') { c.hadir++; if (r.terlambat) c.telat++; }
+      else c[r.status]++;
+    });
+    $('sumDaftar').innerHTML =
+      '<div><b style="color:var(--ok)">' + c.hadir + '</b><span>Hadir</span></div>' +
+      '<div><b style="color:var(--warn)">' + c.telat + '</b><span>Terlambat</span></div>' +
+      '<div><b style="color:var(--info)">' + (c.izin + c.sakit + c.dinas) + '</b><span>Izin/Sakit/DL</span></div>';
+
+    if (!guruList.length) { $('listDaftar').innerHTML = '<div class="empty">Belum ada data guru.</div>'; return; }
+    $('listDaftar').innerHTML = guruList.map(function (g, i) {
+      var r = absenDay[g.id];
+      var det = '';
+      if (r && r.status === 'hadir') det = 'Masuk ' + esc(r.masuk || '-') + ' · Pulang ' + esc(r.pulang || '-');
+      else if (r && r.ket) det = esc(r.ket);
+      return '<div class="row' + (isAdmin ? ' click' : '') + '" data-id="' + esc(g.id) + '">' +
+        '<div class="no">' + (i + 1) + '</div>' +
+        '<div class="nm"><b>' + esc(g.nama) + '</b><small>' + esc(g.jabatan || (g.nip ? 'NIP ' + g.nip : '')) + '</small></div>' +
+        '<div class="rt">' + badge(r, future) + (det ? '<small>' + det + '</small>' : '') + '</div></div>';
+    }).join('');
+    $('hintEdit').textContent = isAdmin ? 'Ketuk nama untuk mengubah atau menambah catatan kehadiran.' : '';
+  }
+
+  $('inTglDaftar').addEventListener('change', watchDay);
+  $('btnCetakDaftar').addEventListener('click', function () { window.print(); });
+
+  /* ---------- Edit absensi (admin) ---------- */
+  var editGuru = null, editTgl = null;
+  $('listDaftar').addEventListener('click', function (e) {
+    if (!isAdmin) return;
+    var row = e.target.closest('.row[data-id]'); if (!row) return;
+    editGuru = guruList.find(function (g) { return g.id === row.getAttribute('data-id'); });
+    if (!editGuru) return;
+    editTgl = $('inTglDaftar').value || todayStr;
+    var r = absenDay[editGuru.id];
+    $('emNama').textContent = editGuru.nama;
+    $('emTgl').textContent = fmtLong(parseYmd(editTgl));
+    $('emStatus').value = r ? r.status : 'hadir';
+    $('emMasuk').value = r ? r.masuk || '' : '';
+    $('emPulang').value = r ? r.pulang || '' : '';
+    $('emKet').value = r ? r.ket || '' : '';
+    $('emHapus').style.display = r ? 'block' : 'none';
+    $('editModal').classList.add('show');
+  });
+  $('emBatal').addEventListener('click', function () { $('editModal').classList.remove('show'); });
+  $('emSimpan').addEventListener('click', function () {
+    var st = $('emStatus').value, masuk = $('emMasuk').value, pulang = $('emPulang').value;
+    if (st !== 'hadir') { masuk = ''; pulang = ''; }
+    var rec = { guruId: editGuru.id, nama: editGuru.nama, tanggal: editTgl, status: st, masuk: masuk, pulang: pulang,
+      ket: $('emKet').value.trim(), terlambat: st === 'hadir' && !!masuk && masuk > APP.jamMasuk, waktu: new Date().toISOString() };
+    store.saveAbsen(rec).then(function () { toast('Tersimpan'); $('editModal').classList.remove('show'); })
+      .catch(function () { toast('Gagal menyimpan'); });
+  });
+  $('emHapus').addEventListener('click', function () {
+    if (!confirm('Hapus catatan kehadiran ini?')) return;
+    store.deleteAbsen(editTgl + '_' + editGuru.id).then(function () { toast('Catatan dihapus'); $('editModal').classList.remove('show'); })
+      .catch(function () { toast('Gagal menghapus'); });
+  });
+
+  /* ---------- TAB REKAP ---------- */
+  function hitungRekap() {
+    var ym = $('inBulan').value || todayStr.slice(0, 7);
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7), last = new Date(y, m, 0).getDate();
+    var hariKerja = [];
+    for (var d = 1; d <= last; d++) {
+      var dt = new Date(y, m - 1, d), ds = ymd(dt);
+      if (APP.hariKerja.indexOf(dt.getDay()) > -1 && APP.hariLibur.indexOf(ds) < 0 && ds < todayStr) hariKerja.push(ds);
+    }
+    return guruList.map(function (g) {
+      var o = { nama: g.nama, H: 0, T: 0, I: 0, S: 0, DL: 0, A: 0 }, ada = {};
+      absenMonth.forEach(function (r) {
+        if (r.guruId !== g.id) return;
+        ada[r.tanggal] = true;
+        if (r.status === 'hadir') { o.H++; if (r.terlambat) o.T++; }
+        else if (r.status === 'izin') o.I++;
+        else if (r.status === 'sakit') o.S++;
+        else if (r.status === 'dinas') o.DL++;
+      });
+      o.A = hariKerja.filter(function (ds) { return !ada[ds]; }).length;
+      return o;
+    });
+  }
+
+  function renderRekap() {
+    var ym = $('inBulan').value || todayStr.slice(0, 7);
+    var tgl = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1);
+    $('printBulanRekap').textContent = tgl.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    if (!guruList.length) { $('rekapBox').innerHTML = '<div class="empty">Belum ada data guru.</div>'; return; }
+    var rows = hitungRekap();
+    $('rekapBox').innerHTML = '<table><thead><tr><th>No</th><th class="l">Nama</th><th>H</th><th>T</th><th>I</th><th>S</th><th>DL</th><th>A</th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td class="l">' + esc(r.nama) + '</td><td>' + r.H + '</td><td>' + r.T + '</td><td>' + r.I +
+          '</td><td>' + r.S + '</td><td>' + r.DL + '</td><td' + (r.A ? ' style="color:var(--bad)"' : '') + '>' + r.A + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  $('inBulan').addEventListener('change', watchMonth);
+  $('btnCetakRekap').addEventListener('click', function () { window.print(); });
+  $('btnCsv').addEventListener('click', function () {
+    if (!guruList.length) { toast('Belum ada data'); return; }
+    var q = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
+    var lines = ['No,Nama,Hadir,Terlambat,Izin,Sakit,Dinas Luar,Tanpa Keterangan'];
+    hitungRekap().forEach(function (r, i) { lines.push([i + 1, q(r.nama), r.H, r.T, r.I, r.S, r.DL, r.A].join(',')); });
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'rekap-absensi-guru-' + ($('inBulan').value || todayStr.slice(0, 7)) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  /* ---------- TAB ADMIN ---------- */
+  function renderAdmin() {
+    $('adminLock').hidden = isAdmin;
+    $('adminPanel').hidden = !isAdmin;
+    if (!isAdmin) return;
+    $('jmlGuru').textContent = guruList.length;
+    $('listGuru').innerHTML = guruList.length ? guruList.map(function (g, i) {
+      return '<div class="row"><div class="no">' + (i + 1) + '</div><div class="nm"><b>' + esc(g.nama) + '</b><small>' +
+        esc(g.jabatan || '-') + (g.nip ? ' · NIP ' + esc(g.nip) : '') + (g.pin ? ' · 🔑' : '') + '</small></div>' +
+        '<div class="rt"><button class="btn sec sm" data-act="edit" data-id="' + esc(g.id) + '" type="button">Ubah</button> ' +
+        '<button class="btn sec sm" style="color:var(--bad);border-color:var(--bad)" data-act="del" data-id="' + esc(g.id) + '" type="button">Hapus</button></div></div>';
+    }).join('') : '<div class="empty">Belum ada guru. Tambahkan lewat formulir di atas.</div>';
+  }
+
+  function resetFormGuru() {
+    $('gId').value = ''; $('gNama').value = ''; $('gNip').value = ''; $('gPin').value = ''; $('gJab').value = '';
+    $('formGuruTitle').textContent = '➕ Tambah Guru';
+  }
+
+  $('btnAdminMasuk').addEventListener('click', function () {
+    if ($('inAdminPin').value === String(APP.adminPin)) {
+      isAdmin = true; try { sessionStorage.setItem('absenAdmin', '1'); } catch (e) {}
+      $('inAdminPin').value = ''; renderAdmin(); renderDaftar(); toast('Admin terbuka');
+    } else toast('PIN admin salah');
+  });
+  $('inAdminPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnAdminMasuk').click(); });
+  $('btnAdminKeluar').addEventListener('click', function () {
+    isAdmin = false; try { sessionStorage.removeItem('absenAdmin'); } catch (e) {}
+    renderAdmin(); renderDaftar();
+  });
+  $('btnBatalGuru').addEventListener('click', resetFormGuru);
+  $('btnSimpanGuru').addEventListener('click', function () {
+    var nama = $('gNama').value.trim();
+    if (!nama) { toast('Nama guru wajib diisi'); return; }
+    store.saveGuru({ id: $('gId').value || null, nama: nama, nip: $('gNip').value.trim(), jabatan: $('gJab').value.trim(), pin: $('gPin').value.trim() })
+      .then(function () { toast('Data guru tersimpan'); resetFormGuru(); })
+      .catch(function (e) { console.error(e); toast('Gagal menyimpan guru'); });
+  });
+  $('listGuru').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var id = b.getAttribute('data-id'), g = guruList.find(function (x) { return x.id === id; });
+    if (!g) return;
+    if (b.getAttribute('data-act') === 'edit') {
+      $('gId').value = g.id; $('gNama').value = g.nama || ''; $('gNip').value = g.nip || ''; $('gPin').value = g.pin || ''; $('gJab').value = g.jabatan || '';
+      $('formGuruTitle').textContent = '✏️ Ubah Data Guru';
+      window.scrollTo(0, 0);
+    } else if (confirm('Hapus ' + g.nama + ' dari daftar guru? Catatan absensi lama tetap tersimpan.')) {
+      store.deleteGuru(id).then(function () { toast('Guru dihapus'); }).catch(function () { toast('Gagal menghapus'); });
+    }
+  });
+
+  /* ---------- Mulai ---------- */
+  $('inTglDaftar').value = todayStr;
+  $('inBulan').value = todayStr.slice(0, 7);
+  tick();
+
+  store.watchGuru(function (l) {
+    guruList = l;
+    renderGuruSelect(); renderAbsen(); renderDaftar(); renderRekap(); renderAdmin();
+  });
+  watchToday(); watchDay(); watchMonth();
+  renderAdmin();
+
+  /* =====================================================================
+     PWA: service worker + pop up install
+     ===================================================================== */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (err) { console.log('Service Worker gagal:', err); });
+    });
+  }
+
+  var deferredInstallPrompt = null;
+  var DISMISS_KEY = 'pwaInstallModalDismissed';
+  var IOS_DISMISS_KEY = 'pwaIosModalDismissed';
+  var modal = $('pwa-install-modal'), iosModal = $('pwa-ios-modal'), topBtn = $('btnInstallTop');
+
+  function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream; }
+  function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+  function wasDismissed(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+  function remember(k) { try { localStorage.setItem(k, '1'); } catch (e) {} }
+  function runInstall() {
+    if (!deferredInstallPrompt) return;
+    var p = deferredInstallPrompt; deferredInstallPrompt = null;
+    topBtn.classList.remove('show');
+    p.prompt();
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    topBtn.classList.add('show');
+    if (!wasDismissed(DISMISS_KEY)) setTimeout(function () { modal.classList.add('show'); }, 900);
+  });
+  $('pwa-modal-btn-no').addEventListener('click', function () { modal.classList.remove('show'); remember(DISMISS_KEY); });
+  $('pwa-modal-btn-yes').addEventListener('click', function () { modal.classList.remove('show'); remember(DISMISS_KEY); runInstall(); });
+  window.addEventListener('appinstalled', function () {
+    modal.classList.remove('show'); topBtn.classList.remove('show'); remember(DISMISS_KEY); deferredInstallPrompt = null;
+  });
+  $('pwa-ios-modal-close').addEventListener('click', function () { iosModal.classList.remove('show'); remember(IOS_DISMISS_KEY); });
+  topBtn.addEventListener('click', function () { if (isIos()) iosModal.classList.add('show'); else runInstall(); });
+
+  if (isIos() && !isStandalone()) {
+    topBtn.classList.add('show');
+    if (!wasDismissed(IOS_DISMISS_KEY)) setTimeout(function () { iosModal.classList.add('show'); }, 900);
+  }
+  if (isStandalone()) {
+    modal.classList.remove('show'); iosModal.classList.remove('show'); topBtn.classList.remove('show'); deferredInstallPrompt = null;
+  }
+})();
+</script>
+</body>
+</html>

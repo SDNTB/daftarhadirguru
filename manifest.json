@@ -1,0 +1,17 @@
+{
+  "name": "Absensi Guru SD Negeri Tawia Barat",
+  "short_name": "Absen Guru",
+  "description": "Aplikasi absen dan daftar hadir guru SD Negeri Tawia Barat",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0fdfa",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
